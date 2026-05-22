@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Scrape Task Estimator — Evaluation #{{ evaluation_id }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="page narrow">
+    <header class="topbar">
+      <div>
+        <h1 id="detailAppTitle">Scrape Task Estimator</h1>
+        <p id="detailAppSubtitle" class="muted">Evaluation #{{ evaluation_id }}</p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="lang-switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="uk">UA</button>
+          <button class="lang-btn" data-lang="de">DE</button>
+        </div>
+
+        <nav class="nav">
+          <a href="/" id="detailNavNewEvaluation">New Evaluation</a>
+          <a href="/pipeline-history-view" id="detailNavHistory">Pipeline History</a>
+          <a href="/docs" target="_blank" id="detailNavApiDocs">API Docs</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="panel detail-hero">
+      <div class="detail-hero-top">
+        <div>
+          <h2 id="detailSummaryTitle">Human summary</h2>
+          <p class="detail-summary-text">{{ report.human_summary }}</p>
+        </div>
+
+        <div class="detail-pill-row">
+          <span class="pill complexity-pill complexity-{{ report.complexity.level }}">
+            {{ report.complexity.level }}
+          </span>
+          <span class="pill muted-pill">{{ report.task_analysis.task_type }}</span>
+          <span class="pill bid-pill bid-{{ report.task_analysis.bid_recommendation }}" data-bid="{{ report.task_analysis.bid_recommendation }}">
+            {{ report.task_analysis.bid_recommendation }}
+          </span>
+        </div>
+      </div>
+
+      <div class="cards-grid detail-cards">
+        <div class="card">
+          <div class="card-label" id="detailCardEvaluationId">Evaluation ID</div>
+          <div class="card-value">#{{ evaluation_id }}</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label" id="detailCardComplexity">Complexity</div>
+          <div class="card-value">{{ report.complexity.level }} ({{ report.complexity.score }})</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label" id="detailCardHours">Hours</div>
+          <div class="card-value">{{ report.effort_estimate.hours_min }}–{{ report.effort_estimate.hours_max }}</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label" id="detailCardPrice">Price</div>
+          <div class="card-value">${{ report.price_estimate.fixed_price_min }}–${{ report.price_estimate.fixed_price_max }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2 id="detailMarkdownTitle">Markdown report</h2>
+          <p id="detailMarkdownSubtitle" class="muted section-subtext">
+            Copy and reuse the saved markdown summary.
+          </p>
+        </div>
+
+        <div class="button-row">
+          <button id="copyDetailMarkdownBtn" class="btn">Copy markdown</button>
+        </div>
+      </div>
+
+      <textarea id="detailMarkdownBox" class="input textarea report-box" readonly>{{ report.markdown_report }}</textarea>
+    </section>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2 id="detailRequestTitle">Request</h2>
+          <p id="detailRequestSubtitle" class="muted section-subtext">
+            Original input that was used to generate this evaluation.
+          </p>
+        </div>
+      </div>
+      <pre class="json-box">{{ request_data | tojson(indent=2) }}</pre>
+    </section>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2 id="detailReportTitle">Report</h2>
+          <p id="detailReportSubtitle" class="muted section-subtext">
+            Full saved evaluation payload.
+          </p>
+        </div>
+      </div>
+      <pre class="json-box">{{ report | tojson(indent=2) }}</pre>
+    </section>
+  </div>
+
+  <script>
+    const DETAIL_I18N = {
+      en: {
+        detailAppTitle: "Scrape Task Estimator",
+        detailAppSubtitlePrefix: "Evaluation",
+        detailNavNewEvaluation: "New Evaluation",
+        detailNavHistory: "History",
+        detailNavApiDocs: "API Docs",
+
+        detailSummaryTitle: "Human summary",
+        detailCardEvaluationId: "Evaluation ID",
+        detailCardComplexity: "Complexity",
+        detailCardHours: "Hours",
+        detailCardPrice: "Price",
+
+        detailMarkdownTitle: "Markdown report",
+        detailMarkdownSubtitle: "Copy and reuse the saved markdown summary.",
+        copyDetailMarkdownBtn: "Copy markdown",
+
+        detailRequestTitle: "Request",
+        detailRequestSubtitle: "Original input that was used to generate this evaluation.",
+
+        detailReportTitle: "Report",
+        detailReportSubtitle: "Full saved evaluation payload.",
+
+        copied: "Markdown copied.",
+        nothingToCopy: "Nothing to copy.",
+
+        bid_good_fit: "good fit",
+        bid_good_fit_with_questions: "good fit with questions",
+        bid_caution: "caution",
+        bid_avoid_fixed_price: "avoid fixed price",
+        bid_high_risk: "high risk"
+      },
+
+      uk: {
+        detailAppTitle: "Оцінювач завдань зі скрейпінгу",
+        detailAppSubtitlePrefix: "Оцінка",
+        detailNavNewEvaluation: "Нова оцінка",
+        detailNavHistory: "Історія",
+        detailNavApiDocs: "Документація API",
+
+        detailSummaryTitle: "Людський підсумок",
+        detailCardEvaluationId: "ID оцінки",
+        detailCardComplexity: "Складність",
+        detailCardHours: "Години",
+        detailCardPrice: "Ціна",
+
+        detailMarkdownTitle: "Markdown-звіт",
+        detailMarkdownSubtitle: "Скопіюйте та використовуйте збережений markdown-підсумок.",
+        copyDetailMarkdownBtn: "Скопіювати markdown",
+
+        detailRequestTitle: "Запит",
+        detailRequestSubtitle: "Оригінальні вхідні дані, на основі яких була створена ця оцінка.",
+
+        detailReportTitle: "Звіт",
+        detailReportSubtitle: "Повний збережений payload оцінки.",
+
+        copied: "Markdown скопійовано.",
+        nothingToCopy: "Немає чого копіювати.",
+
+        bid_good_fit: "добре підходить",
+        bid_good_fit_with_questions: "підходить, але треба уточнення",
+        bid_caution: "обережно",
+        bid_avoid_fixed_price: "краще без fixed price",
+        bid_high_risk: "високий ризик"
+      },
+
+      de: {
+        detailAppTitle: "Scraping-Aufgabenschätzer",
+        detailAppSubtitlePrefix: "Bewertung",
+        detailNavNewEvaluation: "Neue Bewertung",
+        detailNavHistory: "Verlauf",
+        detailNavApiDocs: "API-Dokumentation",
+
+        detailSummaryTitle: "Menschliche Zusammenfassung",
+        detailCardEvaluationId: "Bewertungs-ID",
+        detailCardComplexity: "Komplexität",
+        detailCardHours: "Stunden",
+        detailCardPrice: "Preis",
+
+        detailMarkdownTitle: "Markdown-Bericht",
+        detailMarkdownSubtitle: "Kopiere und nutze die gespeicherte Markdown-Zusammenfassung weiter.",
+        copyDetailMarkdownBtn: "Markdown kopieren",
+
+        detailRequestTitle: "Anfrage",
+        detailRequestSubtitle: "Originale Eingabedaten, aus denen diese Bewertung erzeugt wurde.",
+
+        detailReportTitle: "Bericht",
+        detailReportSubtitle: "Vollständige gespeicherte Bewertungsdaten.",
+
+        copied: "Markdown kopiert.",
+        nothingToCopy: "Nichts zum Kopieren vorhanden.",
+
+        bid_good_fit: "passt gut",
+        bid_good_fit_with_questions: "passt, aber mit Rückfragen",
+        bid_caution: "vorsicht",
+        bid_avoid_fixed_price: "kein fester Preis empfohlen",
+        bid_high_risk: "hohes Risiko"
+      }
+    };
+
+    function getLang() {
+      return localStorage.getItem("agent1_lang") || "en";
+    }
+
+    function setLang(lang) {
+      localStorage.setItem("agent1_lang", lang);
+    }
+
+    function t(key) {
+      const lang = getLang();
+      return DETAIL_I18N[lang]?.[key] ?? DETAIL_I18N.en[key] ?? key;
+    }
+
+    function applyDetailTranslations() {
+      document.documentElement.lang = getLang();
+
+      const evaluationId = "{{ evaluation_id }}";
+
+      const map = {
+        detailAppTitle: "detailAppTitle",
+        detailNavNewEvaluation: "detailNavNewEvaluation",
+        detailNavHistory: "detailNavHistory",
+        detailNavApiDocs: "detailNavApiDocs",
+
+        detailSummaryTitle: "detailSummaryTitle",
+        detailCardEvaluationId: "detailCardEvaluationId",
+        detailCardComplexity: "detailCardComplexity",
+        detailCardHours: "detailCardHours",
+        detailCardPrice: "detailCardPrice",
+
+        detailMarkdownTitle: "detailMarkdownTitle",
+        detailMarkdownSubtitle: "detailMarkdownSubtitle",
+        copyDetailMarkdownBtn: "copyDetailMarkdownBtn",
+
+        detailRequestTitle: "detailRequestTitle",
+        detailRequestSubtitle: "detailRequestSubtitle",
+
+        detailReportTitle: "detailReportTitle",
+        detailReportSubtitle: "detailReportSubtitle"
+      };
+
+      Object.entries(map).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+
+      const subtitle = document.getElementById("detailAppSubtitle");
+      if (subtitle) {
+        subtitle.textContent = `${t("detailAppSubtitlePrefix")} #${evaluationId}`;
+      }
+
+      document.querySelectorAll(".bid-pill").forEach(el => {
+        const bid = el.dataset.bid;
+        el.textContent = t(`bid_${bid}`);
+      });
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === getLang());
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyDetailTranslations();
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setLang(btn.dataset.lang);
+          applyDetailTranslations();
+        });
+      });
+
+      document.getElementById("copyDetailMarkdownBtn").addEventListener("click", async () => {
+        const value = document.getElementById("detailMarkdownBox").value;
+        if (!value) {
+          alert(t("nothingToCopy"));
+          return;
+        }
+        await navigator.clipboard.writeText(value);
+        alert(t("copied"));
+      });
+    });
+  </script>
+</body>
+</html>

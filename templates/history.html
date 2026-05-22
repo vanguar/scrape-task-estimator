@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Scrape Task Estimator — History</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="page narrow">
+    <header class="topbar">
+      <div>
+        <h1 id="historyAppTitle">Scrape Task Estimator</h1>
+        <p id="historyAppSubtitle" class="muted">Saved evaluations</p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="lang-switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="uk">UA</button>
+          <button class="lang-btn" data-lang="de">DE</button>
+        </div>
+
+        <nav class="nav">
+          <a href="/" id="historyNavNewEvaluation">New Evaluation</a>
+          <a href="/pipeline-history-view" id="historyNavHistory">Pipeline History</a>
+          <a href="/docs" target="_blank" id="historyNavApiDocs">API Docs</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2 id="historyPageTitle">Saved evaluations</h2>
+          <p id="historyPageSubtitle" class="muted section-subtext">
+            Review previous estimates, compare outputs, and reopen details.
+          </p>
+        </div>
+      </div>
+
+      {% if items %}
+        <div class="history-list v2">
+          {% for item in items %}
+            <a class="history-item v2" href="/history-view/{{ item.id }}">
+              <div class="history-item-top">
+                <div class="history-id-wrap">
+                  <span class="history-id">#{{ item.id }}</span>
+                  <span class="history-date">{{ item.created_at }}</span>
+                </div>
+
+                <div class="history-pill-row">
+                  <span class="pill complexity-pill complexity-{{ item.complexity_level }}">
+                    {{ item.complexity_level }}
+                  </span>
+                  <span class="pill muted-pill">{{ item.task_type }}</span>
+                  <span class="pill bid-pill bid-{{ item.bid_recommendation }}" data-bid="{{ item.bid_recommendation }}">
+                    {{ item.bid_recommendation }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="history-summary history-summary-v2">
+                {{ item.task_summary }}
+              </div>
+
+              <div class="history-stats-row">
+                <div class="mini-stat">
+                  <div class="mini-stat-label" data-i18n="historyScoreLabel">Score</div>
+                  <div class="mini-stat-value">{{ item.complexity_score }}</div>
+                </div>
+
+                <div class="mini-stat">
+                  <div class="mini-stat-label" data-i18n="historyPriceLabel">Price</div>
+                  <div class="mini-stat-value">${{ item.price_min }}–${{ item.price_max }}</div>
+                </div>
+
+                <div class="mini-stat">
+                  <div class="mini-stat-label" data-i18n="historyOpenLabel">Open</div>
+                  <div class="mini-stat-value" data-i18n="historyDetailsLabel">details</div>
+                </div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state big">
+          <div id="historyEmptyTitle" class="empty-title">History is empty.</div>
+          <div id="historyEmptyText" class="muted">
+            Run your first evaluation to start building a reusable estimate history.
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <script>
+    const HISTORY_I18N = {
+      en: {
+        historyAppTitle: "Scrape Task Estimator",
+        historyAppSubtitle: "Saved evaluations",
+        historyNavNewEvaluation: "New Evaluation",
+        historyNavHistory: "History",
+        historyNavApiDocs: "API Docs",
+        historyPageTitle: "Saved evaluations",
+        historyPageSubtitle: "Review previous estimates, compare outputs, and reopen details.",
+        historyEmptyTitle: "History is empty.",
+        historyEmptyText: "Run your first evaluation to start building a reusable estimate history.",
+        historyScoreLabel: "Score",
+        historyPriceLabel: "Price",
+        historyOpenLabel: "Open",
+        historyDetailsLabel: "details",
+
+        bid_good_fit: "good fit",
+        bid_good_fit_with_questions: "good fit with questions",
+        bid_caution: "caution",
+        bid_avoid_fixed_price: "avoid fixed price",
+        bid_high_risk: "high risk"
+      },
+
+      uk: {
+        historyAppTitle: "Оцінювач завдань зі скрейпінгу",
+        historyAppSubtitle: "Збережені оцінки",
+        historyNavNewEvaluation: "Нова оцінка",
+        historyNavHistory: "Історія",
+        historyNavApiDocs: "Документація API",
+        historyPageTitle: "Збережені оцінки",
+        historyPageSubtitle: "Переглядайте попередні оцінки, порівнюйте результати та відкривайте деталі.",
+        historyEmptyTitle: "Історія порожня.",
+        historyEmptyText: "Запустіть першу оцінку, щоб почати накопичувати корисну історію.",
+        historyScoreLabel: "Бал",
+        historyPriceLabel: "Ціна",
+        historyOpenLabel: "Відкрити",
+        historyDetailsLabel: "деталі",
+
+        bid_good_fit: "добре підходить",
+        bid_good_fit_with_questions: "підходить, але треба уточнення",
+        bid_caution: "обережно",
+        bid_avoid_fixed_price: "краще без fixed price",
+        bid_high_risk: "високий ризик"
+      },
+
+      de: {
+        historyAppTitle: "Scraping-Aufgabenschätzer",
+        historyAppSubtitle: "Gespeicherte Bewertungen",
+        historyNavNewEvaluation: "Neue Bewertung",
+        historyNavHistory: "Verlauf",
+        historyNavApiDocs: "API-Dokumentation",
+        historyPageTitle: "Gespeicherte Bewertungen",
+        historyPageSubtitle: "Frühere Schätzungen prüfen, Ergebnisse vergleichen und Details erneut öffnen.",
+        historyEmptyTitle: "Der Verlauf ist leer.",
+        historyEmptyText: "Führe deine erste Bewertung aus, um einen wiederverwendbaren Verlauf aufzubauen.",
+        historyScoreLabel: "Score",
+        historyPriceLabel: "Preis",
+        historyOpenLabel: "Öffnen",
+        historyDetailsLabel: "Details",
+
+        bid_good_fit: "passt gut",
+        bid_good_fit_with_questions: "passt, aber mit Rückfragen",
+        bid_caution: "vorsicht",
+        bid_avoid_fixed_price: "kein fester Preis empfohlen",
+        bid_high_risk: "hohes Risiko"
+      }
+    };
+
+    function getLang() {
+      return localStorage.getItem("agent1_lang") || "en";
+    }
+
+    function setLang(lang) {
+      localStorage.setItem("agent1_lang", lang);
+    }
+
+    function t(key) {
+      const lang = getLang();
+      return HISTORY_I18N[lang]?.[key] ?? HISTORY_I18N.en[key] ?? key;
+    }
+
+    function applyHistoryTranslations() {
+      document.documentElement.lang = getLang();
+
+      const map = {
+        historyAppTitle: "historyAppTitle",
+        historyAppSubtitle: "historyAppSubtitle",
+        historyNavNewEvaluation: "historyNavNewEvaluation",
+        historyNavHistory: "historyNavHistory",
+        historyNavApiDocs: "historyNavApiDocs",
+        historyPageTitle: "historyPageTitle",
+        historyPageSubtitle: "historyPageSubtitle",
+        historyEmptyTitle: "historyEmptyTitle",
+        historyEmptyText: "historyEmptyText"
+      };
+
+      Object.entries(map).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        el.textContent = t(key);
+      });
+
+      document.querySelectorAll(".bid-pill").forEach(el => {
+        const bid = el.dataset.bid;
+        el.textContent = t(`bid_${bid}`);
+      });
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === getLang());
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyHistoryTranslations();
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setLang(btn.dataset.lang);
+          applyHistoryTranslations();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

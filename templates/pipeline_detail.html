@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Scrape Task Estimator — Pipeline Run #{{ run.id }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="page narrow">
+    <header class="topbar">
+      <div>
+        <h1 id="pipelineDetailAppTitle">Scrape Task Estimator</h1>
+        <p id="pipelineDetailAppSubtitle" class="muted">Pipeline run #{{ run.id }}</p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="lang-switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="uk">UA</button>
+          <button class="lang-btn" data-lang="de">DE</button>
+        </div>
+
+        <nav class="nav">
+          <a href="/" id="pipelineDetailNavNewEvaluation">New Run</a>
+          <a href="/pipeline-history-view" id="pipelineDetailNavHistory">Pipeline History</a>
+          <a href="/docs" target="_blank" id="pipelineDetailNavApiDocs">API Docs</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="panel detail-hero">
+      <div class="detail-hero-top">
+        <div class="pd-hero-identity">
+          <div class="pd-hero-run-id">#{{ run.id }}</div>
+          <div class="pd-hero-task-type">{{ run.task_type }}</div>
+          <div class="pd-hero-created">{{ run.created_at }}</div>
+
+          {% if run.primary_target %}
+            <div class="pd-hero-created">
+              <strong>site:</strong> {{ run.primary_domain or "—" }}
+            </div>
+            <div class="pd-hero-created pd-break">
+              <a href="{{ run.primary_target }}" target="_blank" rel="noopener">
+                {{ run.primary_target }}
+              </a>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="detail-pill-row">
+          <span class="pill muted-pill">
+            <span data-i18n="pdRuntimeLabel">runtime</span>:
+            {{ run.final_runtime_mode }}
+          </span>
+
+          <span class="pill run-pill run-{{ run.runner_status }}">
+            <span data-i18n="pdRunnerLabel">runner</span>:
+            <span data-status="{{ run.runner_status }}">{{ run.runner_status }}</span>
+          </span>
+
+          <span class="pill clean-pill clean-{{ run.cleaner_status }}">
+            <span data-i18n="pdCleanerLabel">cleaner</span>:
+            <span data-status="{{ run.cleaner_status }}">{{ run.cleaner_status }}</span>
+          </span>
+
+          {% if run.adaptive_switch_used %}
+            <span class="pill switch-pill" data-i18n="pipelineDetailAdaptiveSwitchLabel">adaptive switch</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="pd-hero-subline">
+        <span class="pd-hero-stat">
+          <span class="pd-hero-stat-label" data-i18n="pipelineDetailOutputLabel">Output records</span>
+          <span class="pd-hero-stat-value">{{ run.output_records }}</span>
+        </span>
+
+        <span class="pd-hero-sep">·</span>
+
+        <span class="pd-hero-stat">
+          <span class="pd-hero-stat-label" data-i18n="pipelineDetailPagesLabel">Pages fetched</span>
+          <span class="pd-hero-stat-value">{{ run.pages_fetched }}</span>
+        </span>
+
+        <span class="pd-hero-sep">·</span>
+
+        <span class="pd-hero-stat">
+          <span class="pd-hero-stat-label" data-i18n="pipelineDetailListingPagesLabel">Listing pages</span>
+          <span class="pd-hero-stat-value">{{ run.listing_pages_processed }}</span>
+        </span>
+
+        <span class="pd-hero-sep">·</span>
+
+        <span class="pd-hero-stat">
+          <span class="pd-hero-stat-label" data-i18n="pipelineDetailDetailPagesLabel">Detail pages</span>
+          <span class="pd-hero-stat-value">{{ run.detail_pages_processed }}</span>
+        </span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="pd-kpi-grid">
+        <div class="pd-kpi">
+          <div class="pd-kpi-label" data-i18n="pipelineDetailOutputLabel">Output records</div>
+          <div class="pd-kpi-value">{{ run.output_records }}</div>
+        </div>
+
+        <div class="pd-kpi">
+          <div class="pd-kpi-label" data-i18n="pipelineDetailPagesLabel">Pages fetched</div>
+          <div class="pd-kpi-value">{{ run.pages_fetched }}</div>
+        </div>
+
+        <div class="pd-kpi">
+          <div class="pd-kpi-label" data-i18n="pipelineDetailDiagnosticsLabel">Diagnostics</div>
+          <div class="pd-kpi-value">{{ run.diagnostics_notes | length }}</div>
+        </div>
+
+        <div class="pd-kpi {% if run.errors_count > 0 %}pd-kpi-bad{% endif %}">
+          <div class="pd-kpi-label" data-i18n="pipelineDetailErrorsLabel">Errors</div>
+          <div class="pd-kpi-value">{{ run.errors_count }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="pd-operator-row">
+        <div class="pd-mini-panel">
+          <div class="pd-mini-head">
+            <h3 class="pd-mini-title" id="pipelineDetailExportTitle">Export</h3>
+
+            {% if run.export.filename %}
+              <a class="btn primary" href="/download/{{ run.export.filename }}" data-i18n="pipelineDetailDownloadBtn">Download</a>
+            {% endif %}
+          </div>
+
+          <div class="pd-kv-list">
+            <div class="pd-kv">
+              <span class="pd-kv-key" data-i18n="pipelineDetailExportFormatLabel">Format</span>
+              <span class="pd-kv-value">{{ run.export.format or "—" }}</span>
+            </div>
+
+            <div class="pd-kv">
+              <span class="pd-kv-key" data-i18n="pipelineDetailExportFilenameLabel">Filename</span>
+              <span class="pd-kv-value pd-break">{{ run.export.filename or "—" }}</span>
+            </div>
+
+            <div class="pd-kv">
+              <span class="pd-kv-key" data-i18n="pipelineDetailExportPathLabel">Path</span>
+              <span class="pd-kv-value pd-break pd-mono">{{ run.export.file_path or "—" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pd-mini-panel">
+          <div class="pd-mini-head">
+            <h3 class="pd-mini-title" id="pipelineDetailStrategyTitle">Strategy</h3>
+          </div>
+
+          {% if run.strategy_decision %}
+            <div class="pd-kv-list">
+              <div class="pd-kv">
+                <span class="pd-kv-key" data-i18n="pipelineDetailChosenStrategyLabel">Chosen strategy</span>
+                <span class="pd-kv-value">{{ run.strategy_decision.chosen_strategy }}</span>
+              </div>
+
+              <div class="pd-kv">
+                <span class="pd-kv-key" data-i18n="pipelineDetailChosenRuntimeLabel">Chosen runtime</span>
+                <span class="pd-kv-value">{{ run.strategy_decision.chosen_runtime_mode }}</span>
+              </div>
+            </div>
+
+            <div
+              class="pd-strategy-reason pd-mono"
+              data-strategy-reason="{{ run.strategy_decision.reason | e }}"
+            >{{ run.strategy_decision.reason }}</div>
+          {% else %}
+            <div class="empty-state">
+              <span data-i18n="pipelineDetailNoStrategyLabel">No strategy decision available.</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2 id="pipelineDetailDiagnosticsTitle">Diagnostics</h2>
+          <p id="pipelineDetailDiagnosticsSubtitle" class="muted section-subtext">
+            Curated runtime, API discovery, switch, and budget notes.
+          </p>
+        </div>
+      </div>
+
+      {% if run.diagnostics_notes %}
+        {% set diag_total = run.diagnostics_notes | length %}
+
+        <ul class="pd-notes-list">
+          {% for note in run.diagnostics_notes[:5] %}
+            <li class="pd-note" data-diagnostic-note="{{ note | e }}">{{ note }}</li>
+          {% endfor %}
+        </ul>
+
+        {% if diag_total > 5 %}
+          <details class="pd-details">
+            <summary>
+              <span data-i18n="pdDiagShowMore">Show all</span>
+              ({{ diag_total }})
+            </summary>
+
+            <ul class="pd-notes-list pd-notes-list-more">
+              {% for note in run.diagnostics_notes[5:] %}
+                <li class="pd-note" data-diagnostic-note="{{ note | e }}">{{ note }}</li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% endif %}
+      {% else %}
+        <div class="empty-state">
+          <span data-i18n="pipelineDetailNoDiagnosticsLabel">No diagnostics notes available.</span>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2 id="pipelineDetailRecoveryTitle">Recovery artifacts</h2>
+          <p id="pipelineDetailRecoverySubtitle" class="muted section-subtext">
+            Recorded timeout, failure, and recovery traces linked to this run.
+          </p>
+        </div>
+      </div>
+
+      {% if recovery_artifacts %}
+        <div class="pd-recovery-grid">
+          {% for artifact in recovery_artifacts %}
+            <div class="pd-recovery-card">
+              <div class="pd-recovery-head">
+                <div class="pd-recovery-kind">{{ artifact.failure_kind }}</div>
+
+                <div class="pd-recovery-flags">
+                  {% if artifact.has_html_sample %}
+                    <span class="pd-flag pd-flag-ok" data-i18n="pdFlagHtmlSample">HTML sample</span>
+                  {% else %}
+                    <span class="pd-flag pd-flag-missing" data-i18n="pdFlagHtmlSample">HTML sample</span>
+                  {% endif %}
+
+                  {% if artifact.has_config_snapshot %}
+                    <span class="pd-flag pd-flag-ok" data-i18n="pdFlagConfigSnapshot">Config snapshot</span>
+                  {% else %}
+                    <span class="pd-flag pd-flag-missing" data-i18n="pdFlagConfigSnapshot">Config snapshot</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="pd-kv-list">
+                <div class="pd-kv">
+                  <span class="pd-kv-key" data-i18n="pipelineDetailArtifactDomainLabel">Domain</span>
+                  <span class="pd-kv-value pd-break">{{ artifact.domain or "—" }}</span>
+                </div>
+
+                {% if artifact.runtime_mode %}
+                  <div class="pd-kv">
+                    <span class="pd-kv-key" data-i18n="pdRuntimeLabel">runtime</span>
+                    <span class="pd-kv-value">{{ artifact.runtime_mode }}</span>
+                  </div>
+                {% endif %}
+
+                {% if artifact.traversal_mode %}
+                  <div class="pd-kv">
+                    <span class="pd-kv-key" data-i18n="pdTraversalLabel">traversal</span>
+                    <span class="pd-kv-value">{{ artifact.traversal_mode }}</span>
+                  </div>
+                {% endif %}
+              </div>
+
+              {% if artifact.signals or artifact.notes %}
+                <details class="pd-details pd-details-compact">
+                  <summary>
+                    <span data-i18n="pdRecoveryDetailsLabel">Signals &amp; notes</span>
+                  </summary>
+
+                  {% if artifact.signals %}
+                    <div class="pd-recovery-subblock">
+                      <div class="pd-recovery-sublabel" data-i18n="pipelineDetailArtifactSignalsLabel">Signals</div>
+                      <ul class="pd-notes-list pd-notes-list-more">
+                        {% for signal in artifact.signals %}
+                          <li class="pd-note">{{ signal }}</li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+                  {% endif %}
+
+                  {% if artifact.notes %}
+                    <div class="pd-recovery-subblock">
+                      <div class="pd-recovery-sublabel" data-i18n="pipelineDetailArtifactNotesLabel">Notes</div>
+                      <ul class="pd-notes-list pd-notes-list-more">
+                        {% for note in artifact.notes %}
+                          <li class="pd-note">{{ note }}</li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+                  {% endif %}
+                </details>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <span data-i18n="pipelineDetailNoRecoveryLabel">No recovery artifacts recorded.</span>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2 id="pdRawDataTitle">Raw data</h2>
+          <p id="pdRawDataSubtitle" class="muted section-subtext">
+            Stage timings, original request, and quality report payloads.
+          </p>
+        </div>
+      </div>
+
+      <div class="pd-raw-stack">
+        <details class="pd-details">
+          <summary data-i18n="pipelineDetailStageTimingsTitle">Stage timings</summary>
+          <pre class="json-box">{{ run.stage_timings | tojson(indent=2) }}</pre>
+        </details>
+
+        <details class="pd-details">
+          <summary data-i18n="pipelineDetailRequestTitle">Request</summary>
+          <pre class="json-box">{{ run.request | tojson(indent=2) }}</pre>
+        </details>
+
+        <details class="pd-details">
+          <summary data-i18n="pipelineDetailQualityTitle">Quality report</summary>
+          <pre class="json-box">{{ run.quality_report | tojson(indent=2) }}</pre>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PIPELINE_DETAIL_I18N = {
+      en: {
+        pipelineDetailAppTitle: "Scrape Task Estimator",
+        pipelineDetailAppSubtitlePrefix: "Pipeline run",
+        pipelineDetailNavNewEvaluation: "New Run",
+        pipelineDetailNavHistory: "Pipeline History",
+        pipelineDetailNavApiDocs: "API Docs",
+
+        pdRuntimeLabel: "runtime",
+        pdRunnerLabel: "runner",
+        pdCleanerLabel: "cleaner",
+        pdTraversalLabel: "traversal",
+
+        pipelineDetailAdaptiveSwitchLabel: "adaptive switch",
+        pipelineDetailOutputLabel: "Output records",
+        pipelineDetailPagesLabel: "Pages fetched",
+        pipelineDetailDiagnosticsLabel: "Diagnostics",
+        pipelineDetailErrorsLabel: "Errors",
+        pipelineDetailListingPagesLabel: "Listing pages",
+        pipelineDetailDetailPagesLabel: "Detail pages",
+
+        pipelineDetailExportTitle: "Export",
+        pipelineDetailDownloadBtn: "Download",
+        pipelineDetailExportFormatLabel: "Format",
+        pipelineDetailExportFilenameLabel: "Filename",
+        pipelineDetailExportPathLabel: "Path",
+
+        pipelineDetailStrategyTitle: "Strategy",
+        pipelineDetailChosenStrategyLabel: "Chosen strategy",
+        pipelineDetailChosenRuntimeLabel: "Chosen runtime",
+        pipelineDetailNoStrategyLabel: "No strategy decision available.",
+
+        pipelineDetailDiagnosticsTitle: "Diagnostics",
+        pipelineDetailDiagnosticsSubtitle: "Curated runtime, API discovery, switch, and budget notes.",
+        pipelineDetailNoDiagnosticsLabel: "No diagnostics notes available.",
+        pdDiagShowMore: "Show all",
+
+        pipelineDetailRecoveryTitle: "Recovery artifacts",
+        pipelineDetailRecoverySubtitle: "Recorded timeout, failure, and recovery traces linked to this run.",
+        pipelineDetailArtifactDomainLabel: "Domain",
+        pipelineDetailArtifactSignalsLabel: "Signals",
+        pipelineDetailArtifactNotesLabel: "Notes",
+        pipelineDetailNoRecoveryLabel: "No recovery artifacts recorded.",
+        pdFlagHtmlSample: "HTML sample",
+        pdFlagConfigSnapshot: "Config snapshot",
+        pdRecoveryDetailsLabel: "Signals & notes",
+
+        pdRawDataTitle: "Raw data",
+        pdRawDataSubtitle: "Stage timings, original request, and quality report payloads.",
+        pipelineDetailStageTimingsTitle: "Stage timings",
+        pipelineDetailRequestTitle: "Request",
+        pipelineDetailQualityTitle: "Quality report",
+
+        statusValue_ok: "ok",
+        statusValue_partial: "partial",
+        statusValue_error: "error"
+      },
+
+      uk: {
+        pipelineDetailAppTitle: "Оцінювач завдань зі скрейпінгу",
+        pipelineDetailAppSubtitlePrefix: "Запуск pipeline",
+        pipelineDetailNavNewEvaluation: "Новий запуск",
+        pipelineDetailNavHistory: "Історія запусків",
+        pipelineDetailNavApiDocs: "Документація API",
+
+        pdRuntimeLabel: "режим",
+        pdRunnerLabel: "виконання",
+        pdCleanerLabel: "очищення",
+        pdTraversalLabel: "обхід",
+
+        pipelineDetailAdaptiveSwitchLabel: "адаптивне перемикання",
+        pipelineDetailOutputLabel: "Вихідні записи",
+        pipelineDetailPagesLabel: "Завантажені сторінки",
+        pipelineDetailDiagnosticsLabel: "Діагностика",
+        pipelineDetailErrorsLabel: "Помилки",
+        pipelineDetailListingPagesLabel: "Сторінки списку",
+        pipelineDetailDetailPagesLabel: "Детальні сторінки",
+
+        pipelineDetailExportTitle: "Експорт",
+        pipelineDetailDownloadBtn: "Завантажити",
+        pipelineDetailExportFormatLabel: "Формат",
+        pipelineDetailExportFilenameLabel: "Назва файлу",
+        pipelineDetailExportPathLabel: "Шлях",
+
+        pipelineDetailStrategyTitle: "Стратегія",
+        pipelineDetailChosenStrategyLabel: "Обрана стратегія",
+        pipelineDetailChosenRuntimeLabel: "Обраний режим",
+        pipelineDetailNoStrategyLabel: "Немає даних про стратегію.",
+
+        pipelineDetailDiagnosticsTitle: "Діагностика",
+        pipelineDetailDiagnosticsSubtitle: "Ключові нотатки про режим, пошук API, перемикання та ліміти.",
+        pipelineDetailNoDiagnosticsLabel: "Немає нотаток діагностики.",
+        pdDiagShowMore: "Показати всі",
+
+        pipelineDetailRecoveryTitle: "Артефакти відновлення",
+        pipelineDetailRecoverySubtitle: "Зафіксовані timeout, збої та сліди відновлення для цього запуску.",
+        pipelineDetailArtifactDomainLabel: "Домен",
+        pipelineDetailArtifactSignalsLabel: "Сигнали",
+        pipelineDetailArtifactNotesLabel: "Нотатки",
+        pipelineDetailNoRecoveryLabel: "Артефакти відновлення відсутні.",
+        pdFlagHtmlSample: "HTML-зразок",
+        pdFlagConfigSnapshot: "Знімок конфігурації",
+        pdRecoveryDetailsLabel: "Сигнали і нотатки",
+
+        pdRawDataTitle: "Сирі дані",
+        pdRawDataSubtitle: "Таймінги етапів, оригінальний запит і вміст звіту якості.",
+        pipelineDetailStageTimingsTitle: "Таймінги етапів",
+        pipelineDetailRequestTitle: "Запит",
+        pipelineDetailQualityTitle: "Звіт якості",
+
+        statusValue_ok: "ok",
+        statusValue_partial: "частково",
+        statusValue_error: "помилка"
+      },
+
+      de: {
+        pipelineDetailAppTitle: "Scrape Task Estimator",
+        pipelineDetailAppSubtitlePrefix: "Pipeline-Lauf",
+        pipelineDetailNavNewEvaluation: "Neuer Lauf",
+        pipelineDetailNavHistory: "Pipeline-Verlauf",
+        pipelineDetailNavApiDocs: "API-Dokumentation",
+
+        pdRuntimeLabel: "Runtime",
+        pdRunnerLabel: "Runner",
+        pdCleanerLabel: "Cleaner",
+        pdTraversalLabel: "Traversal",
+
+        pipelineDetailAdaptiveSwitchLabel: "adaptiver Wechsel",
+        pipelineDetailOutputLabel: "Ausgabedatensätze",
+        pipelineDetailPagesLabel: "Geladene Seiten",
+        pipelineDetailDiagnosticsLabel: "Diagnostik",
+        pipelineDetailErrorsLabel: "Fehler",
+        pipelineDetailListingPagesLabel: "Listing-Seiten",
+        pipelineDetailDetailPagesLabel: "Detail-Seiten",
+
+        pipelineDetailExportTitle: "Export",
+        pipelineDetailDownloadBtn: "Herunterladen",
+        pipelineDetailExportFormatLabel: "Format",
+        pipelineDetailExportFilenameLabel: "Dateiname",
+        pipelineDetailExportPathLabel: "Pfad",
+
+        pipelineDetailStrategyTitle: "Strategie",
+        pipelineDetailChosenStrategyLabel: "Gewählte Strategie",
+        pipelineDetailChosenRuntimeLabel: "Gewählte Runtime",
+        pipelineDetailNoStrategyLabel: "Keine Strategieentscheidung verfügbar.",
+
+        pipelineDetailDiagnosticsTitle: "Diagnostik",
+        pipelineDetailDiagnosticsSubtitle: "Kurierte Runtime-, API-Discovery-, Switch- und Budget-Notizen.",
+        pipelineDetailNoDiagnosticsLabel: "Keine Diagnostiknotizen verfügbar.",
+        pdDiagShowMore: "Alle anzeigen",
+
+        pipelineDetailRecoveryTitle: "Recovery-Artefakte",
+        pipelineDetailRecoverySubtitle: "Aufgezeichnete Timeout-, Fehler- und Recovery-Spuren für diesen Lauf.",
+        pipelineDetailArtifactDomainLabel: "Domain",
+        pipelineDetailArtifactSignalsLabel: "Signale",
+        pipelineDetailArtifactNotesLabel: "Notizen",
+        pipelineDetailNoRecoveryLabel: "Keine Recovery-Artefakte vorhanden.",
+        pdFlagHtmlSample: "HTML-Beispiel",
+        pdFlagConfigSnapshot: "Konfig-Snapshot",
+        pdRecoveryDetailsLabel: "Signale & Notizen",
+
+        pdRawDataTitle: "Rohdaten",
+        pdRawDataSubtitle: "Stage-Timings, originale Request- und Qualitätsbericht-Payloads.",
+        pipelineDetailStageTimingsTitle: "Stage-Timings",
+        pipelineDetailRequestTitle: "Anfrage",
+        pipelineDetailQualityTitle: "Qualitätsbericht",
+
+        statusValue_ok: "ok",
+        statusValue_partial: "teilweise",
+        statusValue_error: "Fehler"
+      }
+    };
+
+    function getLang() {
+      return localStorage.getItem("agent1_lang") || "en";
+    }
+
+    function setLang(lang) {
+      localStorage.setItem("agent1_lang", lang);
+    }
+
+    function t(key) {
+      const lang = getLang();
+      return PIPELINE_DETAIL_I18N[lang]?.[key] ?? PIPELINE_DETAIL_I18N.en[key] ?? key;
+    }
+
+        function humanizeStrategyReason(raw) {
+          const text = String(raw || "").trim();
+          if (!text) return t("pipelineDetailNoStrategyLabel");
+
+          if (getLang() !== "uk") {
+            return text;
+          }
+
+          if (text.startsWith("Selected by strategy mini-trial.")) {
+            const qualityMatch = text.match(/quality_score=([0-9.]+)/);
+            const coverageMatch = text.match(/required_coverage=([0-9.]+)/);
+            const recordsMatch = text.match(/cleaned_records=([0-9.]+)/);
+
+            const parts = [];
+            if (qualityMatch?.[1]) parts.push(`оцінка якості: ${qualityMatch[1]}`);
+            if (coverageMatch?.[1]) parts.push(`покриття обов’язкових полів: ${coverageMatch[1]}`);
+            if (recordsMatch?.[1]) parts.push(`очищених записів: ${recordsMatch[1]}`);
+
+            return parts.length
+              ? `Обрано за результатом міні-перевірки стратегії — ${parts.join(", ")}.`
+              : "Обрано за результатом міні-перевірки стратегії.";
+          }
+
+          return text;
+        }
+
+    function humanizeDiagnosticNote(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return text;
+
+      if (getLang() !== "uk") return text;
+
+      const valueMap = {
+        accepted: "прийнято",
+        rejected: "відхилено",
+        selected_best_candidate: "обрано як найкращий кандидат",
+        js_scanned_no_api: "у JS не знайдено API",
+        http_404: "404",
+        None: "немає",
+        none: "немає",
+        ok: "ok"
+      };
+
+      function mapValue(v) {
+        const key = String(v || "").trim();
+        return valueMap[key] || key;
+      }
+
+      function extractUrl(s) {
+        const match = String(s || "").match(/https?:\/\/[^\s,\]]+/);
+        return match ? match[0] : "";
+      }
+
+      function extractField(name, s) {
+        const match = String(s || "").match(new RegExp(`${name}=([^,\\]]+)`, "i"));
+        return match ? match[1].trim() : "";
+      }
+
+      if (text.startsWith("API candidate #")) {
+        const url = extractUrl(text);
+        const verdict = mapValue(extractField("verdict", text));
+        const reason = mapValue(extractField("reject_reason", text));
+        const status = mapValue(extractField("status", text));
+
+        const parts = [];
+        if (verdict) parts.push(`вердикт: ${verdict}`);
+        if (reason) parts.push(`причина: ${reason}`);
+        if (status) parts.push(`статус: ${status}`);
+
+        return `Кандидат API: ${url}${parts.length ? " — " + parts.join(", ") : ""}`;
+      }
+
+      if (text.startsWith("API discovery best candidate:")) {
+        const url = extractUrl(text);
+        const status = mapValue(extractField("status", text));
+        return `Найкращий кандидат API: ${url}${status ? ` — статус: ${status}` : ""}`;
+      }
+
+      if (text.startsWith("API discovery promoted ")) {
+        const runtime = extractField("runtime_mode", text);
+        return `API просунуто${runtime ? ` — режим: ${runtime}` : ""}`;
+      }
+
+      if (text.startsWith("API field maps resolved:")) {
+        return "Мапінг полів API успішно визначено.";
+      }
+
+      if (text.startsWith("Embedded JSON detected")) {
+        return "Виявлено embedded JSON.";
+      }
+      if (text.startsWith("Traversal mode remained manual_review")) {
+        return "Режим обходу залишився manual_review — сайту може знадобитися fallback або ручне уточнення маршруту.";
+      }
+
+      if (text.startsWith("Budget hits:")) {
+        const listing = extractField("max_listing_pages", text);
+        const detail = extractField("max_detail_pages", text);
+        const output = extractField("max_output_records", text);
+        const runtime = extractField("final_runtime", text);
+        const records = extractField("records_extracted", text);
+        const pages = extractField("pages_fetched", text);
+
+        const parts = [];
+        if (listing) parts.push(`список: ${listing}`);
+        if (detail) parts.push(`детальні: ${detail.replace("hit(", "досягнуто ").replace(")", "")}`);
+        if (output) parts.push(`вихід: ${output.replace("hit(", "досягнуто ").replace(")", "")}`);
+        if (runtime) parts.push(`режим: ${runtime}`);
+        if (records) parts.push(`записів: ${records}`);
+        if (pages) parts.push(`сторінок: ${pages}`);
+
+        return `Ліміти: ${parts.join("; ")}`;
+      }
+
+      if (text.startsWith("Adaptive runtime switch:")) {
+        return text
+          .replace("Adaptive runtime switch:", "Адаптивне перемикання runtime:")
+          .replace("old_runtime=", "було=")
+          .replace("new_runtime=", "стало=");
+      }
+
+      if (text.startsWith("Adaptive switch rollback:")) {
+        return text.replace("Adaptive switch rollback:", "Відкат адаптивного перемикання:");
+      }
+      if (text.startsWith("Adaptive switch skipped:")) {
+        return text.replace("Adaptive switch skipped:", "Адаптивне перемикання пропущено:");
+      }
+      if (text.startsWith("Adaptive switch skipped:")) {
+        return text.replace("Adaptive switch skipped:", "Адаптивне перемикання пропущено:");
+      }
+
+      if (text.startsWith("Browser network discovery found")) {
+        return text.replace("Browser network discovery found", "Мережеве виявлення в браузері");
+      }
+
+      return text
+        .replace(/verdict=([^,\]]+)/g, (_, v) => `вердикт=${mapValue(v)}`)
+        .replace(/reject_reason=([^,\]]+)/g, (_, v) => `причина=${mapValue(v)}`)
+        .replace(/status=([^,\]]+)/g, (_, v) => `статус=${mapValue(v)}`);
+    }
+
+    function applyPipelineDetailTranslations() {
+      document.documentElement.lang = getLang();
+
+      const runId = "{{ run.id }}";
+
+      const idMap = {
+        pipelineDetailAppTitle: "pipelineDetailAppTitle",
+        pipelineDetailNavNewEvaluation: "pipelineDetailNavNewEvaluation",
+        pipelineDetailNavHistory: "pipelineDetailNavHistory",
+        pipelineDetailNavApiDocs: "pipelineDetailNavApiDocs",
+        pipelineDetailExportTitle: "pipelineDetailExportTitle",
+        pipelineDetailStrategyTitle: "pipelineDetailStrategyTitle",
+        pipelineDetailDiagnosticsTitle: "pipelineDetailDiagnosticsTitle",
+        pipelineDetailDiagnosticsSubtitle: "pipelineDetailDiagnosticsSubtitle",
+        pipelineDetailRecoveryTitle: "pipelineDetailRecoveryTitle",
+        pipelineDetailRecoverySubtitle: "pipelineDetailRecoverySubtitle",
+        pdRawDataTitle: "pdRawDataTitle",
+        pdRawDataSubtitle: "pdRawDataSubtitle"
+      };
+
+      Object.entries(idMap).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+
+      const subtitle = document.getElementById("pipelineDetailAppSubtitle");
+      if (subtitle) {
+        subtitle.textContent = `${t("pipelineDetailAppSubtitlePrefix")} #${runId}`;
+      }
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        el.textContent = t(key);
+      });
+
+      document.querySelectorAll("[data-status]").forEach(el => {
+        const status = el.dataset.status;
+        el.textContent = t(`statusValue_${status}`);
+      });
+
+      document.querySelectorAll("[data-strategy-reason]").forEach(el => {
+        el.textContent = humanizeStrategyReason(el.dataset.strategyReason);
+      });
+
+      document.querySelectorAll("[data-diagnostic-note]").forEach(el => {
+        el.textContent = humanizeDiagnosticNote(el.dataset.diagnosticNote);
+      });
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === getLang());
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyPipelineDetailTranslations();
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setLang(btn.dataset.lang);
+          applyPipelineDetailTranslations();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

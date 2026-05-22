@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Scrape Task Estimator — Pipeline Operator UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1 id="appTitle">Scrape Task Estimator</h1>
+        <p id="appSubtitle" class="muted">Pipeline operator UI</p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="lang-switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="uk">UA</button>
+          <button class="lang-btn" data-lang="de">DE</button>
+        </div>
+
+        <nav class="nav">
+          <a href="/" id="navNewRun">New Run</a>
+          <a href="/pipeline-history-view" id="navHistory">Pipeline History</a>
+          <a href="/docs" target="_blank" id="navApiDocs">API Docs</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel form-panel">
+        <h2 id="clientBriefTitle">Pipeline Request</h2>
+
+        <label class="label" for="task_text" id="taskTextLabel">Task text</label>
+        <textarea
+          id="task_text"
+          class="input textarea"
+          placeholder="Describe what to scrape and from where..."
+        >Scrape product title, price, url and description from product listing pages.</textarea>
+
+        <label class="label" for="targets" id="targetUrlsLabel">Target URLs</label>
+        <textarea
+          id="targets"
+          class="input textarea small"
+          placeholder="One URL per line"
+        >https://books.toscrape.com/</textarea>
+
+        <label class="label" for="desired_fields" id="desiredFieldsLabel">Desired fields</label>
+        <input id="desired_fields" class="input" value="title, price, url, description" />
+
+        <label class="label" for="output_format" id="outputFormatLabel">Output format</label>
+        <select id="output_format" class="input">
+          <option value="csv">csv</option>
+          <option value="json">json</option>
+          <option value="excel">xlsx</option>
+        </select>
+
+        <label class="label" for="run_scope" id="runScopeLabel">Run scope</label>
+        <select id="run_scope" class="input">
+          <option value="quick">quick</option>
+          <option value="standard" selected>standard</option>
+          <option value="full">full</option>
+        </select>
+
+        <p id="runScopeHint" class="muted section-subtext">
+          standard · balanced run
+        </p>
+
+        <label class="label" for="preset_key" id="presetLabel">Preset</label>
+        <select id="preset_key" class="input">
+          <option value="books_standard" selected>Books · standard</option>
+          <option value="books_quick">Books · quick</option>
+          <option value="quotes_quick">Quotes · quick</option>
+          <option value="dummyjson_api">DummyJSON API</option>
+        </select>
+
+        <div class="button-row">
+          <button id="runPipelineBtn" class="btn primary">Run pipeline</button>
+          <button id="fillSampleBtn" class="btn">Load sample</button>
+          <button id="clearBtn" class="btn ghost">Clear</button>
+        </div>
+
+        <div id="pipelineProgressWrap" class="pipeline-progress hidden" aria-live="polite" aria-hidden="true">
+          <div class="pipeline-progress-top">
+            <span id="pipelineProgressLabel">Preparing request...</span>
+            <span id="pipelineProgressPercent">0%</span>
+          </div>
+
+          <div class="pipeline-progress-track">
+            <div id="pipelineProgressBar" class="pipeline-progress-bar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <p id="pipelineProgressNote" class="muted section-subtext hidden">
+          Client-side progress is approximate. Actual pipeline stages run on the server.
+        </p>
+
+        <div id="formStatus" class="status hidden"></div>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="result-header">
+          <h2 id="pipelineResultTitle">Pipeline Result</h2>
+
+          <div class="button-row">
+            <button id="copyJsonBtn" class="btn" disabled>Copy JSON</button>
+            <button id="retryLastBtn" class="btn hidden" disabled>Retry run</button>
+            <a id="openRunBtn" class="btn hidden" href="#">Open run</a>
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-title" id="emptyStateTitle">Run a pipeline request</div>
+          <div id="emptyStateText">Submit a request to see pipeline status, diagnostics, export info, and recovery traces.</div>
+        </div>
+
+        <div id="resultWrap" class="hidden">
+          <div class="summary-box">
+            <div class="result-header">
+              <div>
+                <h3 id="runSummaryTitle">Pipeline run</h3>
+                <p id="runSummaryText" class="muted"></p>
+                <p id="runMetaText" class="muted section-subtext"></p>
+              </div>
+
+              <div class="history-pill-row">
+                <span id="runnerStatusPill" class="pill run-pill">—</span>
+                <span id="cleanerStatusPill" class="pill clean-pill">—</span>
+                <span id="apiPlanPill" class="pill muted-pill">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cards-grid">
+            <div class="card">
+              <div class="card-label" id="outputRecordsCardLabel">Output records</div>
+              <div id="outputRecordsValue" class="card-value">—</div>
+            </div>
+
+            <div class="card">
+              <div class="card-label" id="pagesFetchedCardLabel">Pages fetched</div>
+              <div id="pagesFetchedValue" class="card-value">—</div>
+            </div>
+
+            <div class="card">
+              <div class="card-label" id="diagnosticsCountCardLabel">Diagnostics</div>
+              <div id="diagnosticsCountValue" class="card-value">—</div>
+            </div>
+
+            <div class="card">
+              <div class="card-label" id="errorsCardLabel">Errors</div>
+              <div id="errorsValue" class="card-value">—</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="subpanel">
+              <div class="result-header">
+                <h3 id="exportTitle">Export</h3>
+                <a id="downloadExportBtn" class="btn hidden" href="#">Download</a>
+              </div>
+
+              <ul id="exportInfoList" class="list"></ul>
+            </div>
+
+            <div class="subpanel">
+              <h3 id="strategyTitle">Strategy</h3>
+              <ul id="strategyInfoList" class="list"></ul>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="subpanel">
+              <h3 id="diagnosticsTitle">Diagnostics notes</h3>
+              <ul id="diagnosticsList" class="list"></ul>
+            </div>
+
+            <div class="subpanel">
+              <h3 id="selfHealingTitle">Self-healing</h3>
+              <ul id="selfHealingList" class="list"></ul>
+            </div>
+          </div>
+
+                    <div class="two-col">
+            <div class="subpanel">
+              <h3 id="abortTitle">Abort / timeout</h3>
+              <ul id="abortInfoList" class="list"></ul>
+            </div>
+
+            <div class="subpanel">
+              <h3 id="qualityTitle">Quality summary</h3>
+              <ul id="qualityInfoList" class="list"></ul>
+            </div>
+          </div>
+
+          <div class="subpanel">
+            <div class="result-header">
+              <div>
+                <h3 id="copilotTitle">Copilot</h3>
+                <p id="copilotSubtitle" class="muted section-subtext">
+                  Post-run operator guidance based on the current pipeline result.
+                </p>
+              </div>
+
+              <div class="button-row">
+                <button id="applyCopilotBtn" class="btn hidden" type="button">
+                  Apply suggestion
+                </button>
+              </div>
+            </div>
+
+            <div id="copilotEmptyState" class="empty-state small">
+              Copilot analysis will appear after a pipeline run.
+            </div>
+
+            <div id="copilotWrap" class="hidden">
+              <div class="stack-block">
+                <div class="stack-title" id="copilotSummaryTitle">Summary</div>
+                <div id="copilotSummaryText" class="muted"></div>
+              </div>
+
+              <div class="stack-block">
+                <div class="stack-title" id="copilotActionTitle">Recommended action</div>
+                <div id="copilotActionText" class="muted"></div>
+              </div>
+
+              <div class="stack-block">
+                <div class="stack-title" id="copilotFindingsTitle">Top findings</div>
+                <ul id="copilotFindingsList" class="list"></ul>
+              </div>
+
+              <div class="stack-block">
+                <div class="stack-title" id="copilotSuggestedPayloadTitle">Suggested retry payload</div>
+                <pre id="copilotSuggestedPayloadBox" class="json-box"></pre>
+              </div>
+
+              <div class="stack-block">
+                <div class="stack-title" id="copilotNotesTitle">Operator notes</div>
+                <ul id="copilotNotesList" class="list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="subpanel">
+            <h3 id="recoveryArtifactsTitle">Recovery artifacts</h3>
+            <div id="recoveryArtifactsWrap"></div>
+          </div>
+
+          <div class="subpanel">
+            <h3 id="previewRecordsTitle">Preview records</h3>
+            <pre id="previewRecordsBox" class="json-box"></pre>
+          </div>
+
+          <div class="subpanel">
+            <h3 id="rawJsonTitle">Raw JSON</h3>
+            <pre id="rawJson" class="json-box"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

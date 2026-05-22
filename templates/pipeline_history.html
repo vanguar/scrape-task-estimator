@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Scrape Task Estimator — Pipeline Runs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="page narrow">
+    <header class="topbar">
+      <div>
+        <h1 id="pipelineHistoryAppTitle">Scrape Task Estimator</h1>
+        <p id="pipelineHistoryAppSubtitle" class="muted">Pipeline runs</p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="lang-switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="uk">UA</button>
+          <button class="lang-btn" data-lang="de">DE</button>
+        </div>
+
+        <nav class="nav">
+          <a href="/" id="pipelineHistoryNavNewEvaluation">New Run</a>
+          <a href="/pipeline-history-view" id="pipelineHistoryNavHistory">Pipeline History</a>
+          <a href="/docs" target="_blank" id="pipelineHistoryNavApiDocs">API Docs</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2 id="pipelineHistoryPageTitle">Pipeline runs</h2>
+          <p id="pipelineHistoryPageSubtitle" class="muted section-subtext">
+            Review completed runs, see quick diagnostics, and open full pipeline details.
+          </p>
+        </div>
+      </div>
+
+      {% if items %}
+        <div class="history-list v2">
+          {% for item in items %}
+            <a class="history-item v2" href="/pipeline-history-view/{{ item.id }}">
+              <div class="history-item-top">
+                <div class="history-id-wrap">
+                  <span class="history-id">#{{ item.id }}</span>
+                  <span class="history-date">{{ item.created_at }}</span>
+                </div>
+
+                <div class="history-pill-row">
+                  <span class="pill muted-pill">
+                    <span data-i18n="pipelineRuntimeLabel">runtime</span>: {{ item.final_runtime_mode }}
+                  </span>
+
+                  <span class="pill run-pill run-{{ item.runner_status }}">
+                    <span data-i18n="pipelineRunnerLabel">runner</span>:
+                    <span data-status="{{ item.runner_status }}">{{ item.runner_status }}</span>
+                  </span>
+
+                  <span class="pill clean-pill clean-{{ item.cleaner_status }}">
+                    <span data-i18n="pipelineCleanerLabel">cleaner</span>:
+                    <span data-status="{{ item.cleaner_status }}">{{ item.cleaner_status }}</span>
+                  </span>
+
+                  {% if item.adaptive_switch_used %}
+                    <span class="pill switch-pill" data-i18n="pipelineAdaptiveSwitchLabel">adaptive switch</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="history-summary history-summary-v2">
+                <strong data-i18n="pipelineExportLabel">Export</strong>:
+                {{ item.export_filename }} ({{ item.export_format }})
+              </div>
+              {% if item.primary_target %}
+                <div class="history-meta">
+                  <span>
+                    <strong>site:</strong>
+                    <a href="{{ item.primary_target }}" target="_blank" rel="noopener">
+                      {{ item.primary_domain or item.primary_target }}
+                    </a>
+                  </span>
+                </div>
+              {% endif %}
+
+              <div class="history-stats-row">
+                <div class="mini-stat">
+                  <div class="mini-stat-label" data-i18n="pipelineOutputRecordsLabel">Output records</div>
+                  <div class="mini-stat-value">{{ item.output_records }}</div>
+                </div>
+
+                <div class="mini-stat">
+                  <div class="mini-stat-label" data-i18n="pipelinePagesFetchedLabel">Pages fetched</div>
+                  <div class="mini-stat-value">{{ item.pages_fetched }}</div>
+                </div>
+
+                <div class="mini-stat">
+                  <div class="mini-stat-label" data-i18n="pipelineDiagnosticsCountLabel">Diagnostics</div>
+                  <div class="mini-stat-value">{{ item.diagnostics_count }}</div>
+                </div>
+              </div>
+
+              <div class="pipeline-inline-badges">
+                {% if item.has_api_promotion %}
+                  <span class="badge badge-api" data-i18n="pipelineApiPromotionLabel">API promoted</span>
+                {% endif %}
+                {% if item.has_budget_hit %}
+                  <span class="badge badge-budget" data-i18n="pipelineBudgetHitLabel">budget hit</span>
+                {% endif %}
+              </div>
+
+              {% if item.budget_hit_summary %}
+                <div class="pipeline-budget-summary" data-budget-summary="{{ item.budget_hit_summary | e }}">
+                  <span class="pipeline-budget-label" data-i18n="pipelineBudgetSummaryLabel">Budget summary</span>:
+                  <span class="pipeline-budget-text">{{ item.budget_hit_summary }}</span>
+                </div>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state big">
+          <div id="pipelineHistoryEmptyTitle" class="empty-title">Pipeline history is empty.</div>
+          <div id="pipelineHistoryEmptyText" class="muted">
+            Run your first pipeline job to build a reusable run history.
+          </div>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <script>
+    const PIPELINE_HISTORY_I18N = {
+      en: {
+        pipelineHistoryAppTitle: "Scrape Task Estimator",
+        pipelineHistoryAppSubtitle: "Pipeline runs",
+        pipelineHistoryNavNewEvaluation: "New Run",
+        pipelineHistoryNavHistory: "Pipeline History",
+        pipelineHistoryNavApiDocs: "API Docs",
+        pipelineHistoryPageTitle: "Pipeline runs",
+        pipelineHistoryPageSubtitle: "Review completed runs, see quick diagnostics, and open full pipeline details.",
+        pipelineHistoryEmptyTitle: "Pipeline history is empty.",
+        pipelineHistoryEmptyText: "Run your first pipeline job to build a reusable run history.",
+        pipelineAdaptiveSwitchLabel: "adaptive switch",
+        pipelineExportLabel: "Export",
+        pipelineOutputRecordsLabel: "Output records",
+        pipelinePagesFetchedLabel: "Pages fetched",
+        pipelineDiagnosticsCountLabel: "Diagnostics",
+        pipelineApiPromotionLabel: "API promoted",
+        pipelineBudgetHitLabel: "budget hit",
+        pipelineBudgetSummaryLabel: "Budget summary",
+        pipelineRuntimeLabel: "runtime",
+        pipelineRunnerLabel: "runner",
+        pipelineCleanerLabel: "cleaner",
+        statusValue_ok: "ok",
+        statusValue_partial: "partial",
+        statusValue_error: "error"
+      },
+
+      uk: {
+        pipelineHistoryAppTitle: "Оцінювач завдань зі скрейпінгу",
+        pipelineHistoryAppSubtitle: "Історія запусків",
+        pipelineHistoryNavNewEvaluation: "Новий запуск",
+        pipelineHistoryNavHistory: "Історія запусків",
+        pipelineHistoryNavApiDocs: "Документація API",
+        pipelineHistoryPageTitle: "Історія запусків",
+        pipelineHistoryPageSubtitle: "Переглядайте завершені запуски, швидку діагностику та відкривайте повні деталі запуску.",
+        pipelineHistoryEmptyTitle: "Історія запусків порожня.",
+        pipelineHistoryEmptyText: "Запустіть перший pipeline-запуск, щоб побудувати корисну історію результатів.",
+        pipelineAdaptiveSwitchLabel: "адаптивне перемикання",
+        pipelineExportLabel: "Експорт",
+        pipelineOutputRecordsLabel: "Вихідні записи",
+        pipelinePagesFetchedLabel: "Завантажені сторінки",
+        pipelineDiagnosticsCountLabel: "Діагностика",
+        pipelineApiPromotionLabel: "API просунуто",
+        pipelineBudgetHitLabel: "спрацював ліміт",
+        pipelineBudgetSummaryLabel: "Підсумок лімітів",
+        pipelineRuntimeLabel: "режим",
+        pipelineRunnerLabel: "виконання",
+        pipelineCleanerLabel: "очищення",
+        statusValue_ok: "ok",
+        statusValue_partial: "частково",
+        statusValue_error: "помилка"
+      },
+
+      de: {
+        pipelineHistoryAppTitle: "Scrape Task Estimator",
+        pipelineHistoryAppSubtitle: "Pipeline-Läufe",
+        pipelineHistoryNavNewEvaluation: "Neuer Lauf",
+        pipelineHistoryNavHistory: "Pipeline-Verlauf",
+        pipelineHistoryNavApiDocs: "API-Dokumentation",
+        pipelineHistoryPageTitle: "Pipeline-Läufe",
+        pipelineHistoryPageSubtitle: "Abgeschlossene Läufe prüfen, schnelle Diagnostik sehen und vollständige Pipeline-Details öffnen.",
+        pipelineHistoryEmptyTitle: "Der Pipeline-Verlauf ist leer.",
+        pipelineHistoryEmptyText: "Starte deinen ersten Pipeline-Lauf, um einen nutzbaren Verlauf aufzubauen.",
+        pipelineAdaptiveSwitchLabel: "adaptiver Wechsel",
+        pipelineExportLabel: "Export",
+        pipelineOutputRecordsLabel: "Ausgabedatensätze",
+        pipelinePagesFetchedLabel: "Geladene Seiten",
+        pipelineDiagnosticsCountLabel: "Diagnostik",
+        pipelineApiPromotionLabel: "API hochgestuft",
+        pipelineBudgetHitLabel: "Limit erreicht",
+        pipelineBudgetSummaryLabel: "Limit-Zusammenfassung",
+        pipelineRuntimeLabel: "Runtime",
+        pipelineRunnerLabel: "Runner",
+        pipelineCleanerLabel: "Cleaner",
+        statusValue_ok: "ok",
+        statusValue_partial: "teilweise",
+        statusValue_error: "Fehler"
+      }
+    };
+
+    function getLang() {
+      return localStorage.getItem("agent1_lang") || "en";
+    }
+
+    function setLang(lang) {
+      localStorage.setItem("agent1_lang", lang);
+    }
+
+    function t(key) {
+      const lang = getLang();
+      return PIPELINE_HISTORY_I18N[lang]?.[key] ?? PIPELINE_HISTORY_I18N.en[key] ?? key;
+    }
+    function humanizeBudgetSummary(raw) {
+  const text = String(raw || "").trim();
+  if (!text || getLang() !== "uk") return text;
+
+  function extractField(name, s) {
+    const match = String(s || "").match(new RegExp(`${name}=([^,\\]]+)`, "i"));
+    return match ? match[1].trim() : "";
+  }
+
+  const listing = extractField("max_listing_pages", text);
+  const detail = extractField("max_detail_pages", text);
+  const output = extractField("max_output_records", text);
+  const runtime = extractField("final_runtime", text);
+  const records = extractField("records_extracted", text);
+  const pages = extractField("pages_fetched", text);
+
+  const parts = [];
+  if (listing) parts.push(`список: ${listing}`);
+  if (detail) parts.push(`детальні: ${detail.replace("hit(", "досягнуто ").replace(")", "")}`);
+  if (output) parts.push(`вихід: ${output.replace("hit(", "досягнуто ").replace(")", "")}`);
+  if (runtime) parts.push(`режим: ${runtime}`);
+  if (records) parts.push(`записів: ${records}`);
+  if (pages) parts.push(`сторінок: ${pages}`);
+
+  return parts.length ? parts.join("; ") : text;
+}
+
+    function applyPipelineHistoryTranslations() {
+      document.documentElement.lang = getLang();
+
+      const map = {
+        pipelineHistoryAppTitle: "pipelineHistoryAppTitle",
+        pipelineHistoryAppSubtitle: "pipelineHistoryAppSubtitle",
+        pipelineHistoryNavNewEvaluation: "pipelineHistoryNavNewEvaluation",
+        pipelineHistoryNavHistory: "pipelineHistoryNavHistory",
+        pipelineHistoryNavApiDocs: "pipelineHistoryNavApiDocs",
+        pipelineHistoryPageTitle: "pipelineHistoryPageTitle",
+        pipelineHistoryPageSubtitle: "pipelineHistoryPageSubtitle",
+        pipelineHistoryEmptyTitle: "pipelineHistoryEmptyTitle",
+        pipelineHistoryEmptyText: "pipelineHistoryEmptyText"
+      };
+
+      Object.entries(map).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        el.textContent = t(key);
+      });
+
+      document.querySelectorAll("[data-status]").forEach(el => {
+        const status = el.dataset.status;
+        el.textContent = t(`statusValue_${status}`);
+      });
+
+      document.querySelectorAll("[data-budget-summary]").forEach(el => {
+        const target = el.querySelector(".pipeline-budget-text");
+        if (target) {
+          target.textContent = humanizeBudgetSummary(el.dataset.budgetSummary);
+        }
+      });
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === getLang());
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyPipelineHistoryTranslations();
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setLang(btn.dataset.lang);
+          applyPipelineHistoryTranslations();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

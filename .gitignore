@@ -1,0 +1,33 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.pytest_cache/
+
+# Local assistant/tool state
+.claude/
+
+# Runtime data and generated exports
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.csv
+*.xlsx
+
+# Local notes, drafts, and one-off scratch files
+*.odt
+books_run.txt
+CONTEXT SYNC.md
+30.04.2026_MCP Server.md
+Roadmap_agent_seurch_job.md
+roadmap_update_and_prompt.md
+Промт.txt
+scratch_*.py
